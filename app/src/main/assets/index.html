@@ -1,0 +1,65 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:14px 28px;color:#f3e7e2;font:15px sans-serif;background:radial-gradient(circle at 75% 50%,#3a0d06,#0d0606 55%,#030202)}
+button{font:inherit;color:inherit;border:1px solid #7c2415;border-radius:4px 16px;padding:10px 18px;background:linear-gradient(160deg,#2a0f0b,#0d0605)}
+header,footer{display:flex;gap:10px;align-items:center;z-index:1}
+h1{font-size:19px;letter-spacing:6px;margin:0;flex:1;color:#ff5638}
+main{flex:1;display:flex;gap:18px;align-items:center;overflow-x:auto;z-index:1}
+.card{flex:0 0 min(300px,65vw);height:150px;display:flex;gap:14px;align-items:center;text-align:left;opacity:.5}
+.card.on{opacity:1;border-color:#ff4a2b;box-shadow:0 0 18px #a8200c88}
+img{width:68px;height:68px;border-radius:10px}
+#play{margin-left:auto;padding:12px 44px;font-weight:bold;letter-spacing:2px;background:linear-gradient(160deg,#ff5a36,#8d1504)}
+#mark{position:fixed;right:4vw;top:12vh;height:76vh;aspect-ratio:1;opacity:.55;pointer-events:none}
+#pick{position:fixed;inset:10px 10px 10px 45%;overflow:auto;background:#100706;border:1px solid #7c2415;border-radius:12px;padding:12px;z-index:2}
+#pick button{display:block;width:100%;margin-bottom:6px;text-align:left}
+#anim{position:fixed;inset:0;background:#020101;display:grid;place-items:center;z-index:9;animation:flash 1.7s both}
+#anim[hidden]{display:none}
+#beast{height:90vh;aspect-ratio:1;animation:strike 1.7s cubic-bezier(.6,0,.2,1) both;filter:drop-shadow(0 0 14px #e0361c)}
+svg{width:100%;height:100%}
+@keyframes strike{0%{transform:scale(.2);opacity:0}40%{transform:scale(.8);opacity:1}55%{transform:scale(.75) rotate(-9deg)}68%{transform:scale(1.25) rotate(12deg)}100%{transform:scale(3.2) translateY(8%);opacity:0}}
+@keyframes flash{0%,62%,76%{background:#020101}68%{background:#7a0f02}100%{background:#020101}}
+</style>
+<div id="mark"></div>
+<header><button id="exit">‹ Keluar</button><h1>RV SPACE</h1><button id="add" aria-label="Tambah game">+</button></header>
+<main id="games"></main>
+<footer><button id="on">Panel</button><button id="off">Matikan panel</button><button id="del">Hapus</button><button id="play">▶ MAIN</button></footer>
+<div id="pick" hidden></div>
+<div id="anim" hidden><div id="beast"></div></div>
+<template id="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g fill="#140606" stroke="#e0361c" stroke-width="1.8" stroke-linejoin="miter"><path d="M80 96L50 110L34 136L28 132L44 104L78 88M82 106L56 126L48 156L42 152L49 120L80 98M86 112L70 140L70 172L63 165L61 136L82 106M90 116L84 148L90 172L80 164L76 146L86 112"/><path d="M84 96L58 104L48 84L64 66L72 86L86 84Z"/><path d="M50 86L26 70L18 42L34 8L36 34L47 50L52 30L64 14L60 34L70 46L68 70Z"/><path d="M36 34L44 38L40 41L47 50L49 40L55 42L52 30" fill="none"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M80 96L50 110L34 136L28 132L44 104L78 88M82 106L56 126L48 156L42 152L49 120L80 98M86 112L70 140L70 172L63 165L61 136L82 106M90 116L84 148L90 172L80 164L76 146L86 112"/><path d="M84 96L58 104L48 84L64 66L72 86L86 84Z"/><path d="M50 86L26 70L18 42L34 8L36 34L47 50L52 30L64 14L60 34L70 46L68 70Z"/><path d="M36 34L44 38L40 41L47 50L49 40L55 42L52 30" fill="none"/></g><path d="M100 142L112 150.0L112 162.0L100 170L88 162.0L88 150.0Z"/><path d="M110 158L121 165.5L121 176.5L110 184L99 176.5L99 165.5Z"/><path d="M127 169L137 176.0L137 186.0L127 193L117 186.0L117 176.0Z"/><path d="M146 166.5L155.5 173.25L155.5 182.75L146 189.5L136.5 182.75L136.5 173.25Z"/><path d="M161 154L170 160.5L170 169.5L161 176L152 169.5L152 160.5Z"/><path d="M169 136.5L177.5 142.75L177.5 151.25L169 157.5L160.5 151.25L160.5 142.75Z"/><path d="M168 118L176 124.0L176 132.0L168 138L160 132.0L160 124.0Z"/><path d="M160 122C150 104 158 90 174 92C188 96 188 114 176 122Z"/><path d="M162 96C152 78 134 76 120 92C136 88 148 94 156 110Z" fill="#e0361c"/><path d="M82 110L118 110L114 126L100 131L86 126ZM86 128L100 134L114 128L111 141L100 146L89 141ZM90 144L100 149L110 144L106 156L100 160L94 156Z"/><path d="M80 78L93 66L97 76H103L107 66L120 78L124 100L100 112L76 100Z"/><path d="M93 66L90 54L98 70M107 66L110 54L102 70" fill="none"/></g><path d="M87 81L97 87L89 89ZM113 81L103 87L111 89Z" fill="#ff2a12"/></svg></template>
+<script>
+const A = window.Android, $ = id => document.getElementById(id);
+const apps = A ? JSON.parse(A.apps()).sort((a, b) => a.name.localeCompare(b.name)) : [];
+let mine = [], sel = null;
+try { mine = JSON.parse(localStorage.getItem('games')) || []; } catch (e) {}
+function save() { localStorage.setItem('games', JSON.stringify(mine)); draw(); }
+function draw() {
+  const list = apps.filter(a => mine.includes(a.pkg));
+  if (!list.some(a => a.pkg === sel)) sel = list.length ? list[0].pkg : null;
+  $('games').textContent = list.length ? '' : 'Pencet + buat nambah game.';
+  list.forEach(a => {
+    const card = document.createElement('button'); card.className = 'card' + (a.pkg === sel ? ' on' : '');
+    const img = document.createElement('img'); img.src = A.icon(a.pkg); img.alt = '';
+    const name = document.createElement('b'); name.textContent = a.name;
+    card.append(img, name); card.onclick = () => { sel = a.pkg; draw(); };
+    $('games').append(card);
+  });
+}
+$('add').onclick = () => {
+  const box = $('pick'); box.textContent = ''; box.hidden = false;
+  const item = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.onclick = fn; box.append(b); };
+  item('✕ Tutup', () => box.hidden = true);
+  apps.filter(a => !mine.includes(a.pkg)).forEach(a => item(a.name, () => { mine.push(a.pkg); sel = a.pkg; box.hidden = true; save(); }));
+};
+$('del').onclick = () => { mine = mine.filter(p => p !== sel); save(); };
+$('play').onclick = () => {
+  if (!sel || !$('anim').hidden) return;
+  $('anim').hidden = false;
+  setTimeout(() => { A.launch(sel); $('anim').hidden = true; }, 1700);
+};
+$('on').onclick = () => A.floating(true);
+$('off').onclick = () => A.floating(false);
+$('exit').onclick = () => A.exit();
+for (const id of ['mark', 'beast']) $(id).innerHTML = $('art').innerHTML;
+draw();
+</script></html>
